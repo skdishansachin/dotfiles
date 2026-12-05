@@ -9,7 +9,6 @@ vim.o.smartcase = true
 vim.o.completeopt = "menu,menuone,noselect,popup,fuzzy"
 vim.o.complete = ".,w,b,u"
 vim.o.autocomplete = true
+vim.opt.laststatus = 0
 
-vim.cmd("colorscheme tokyonight-night")
-
-
+vim.cmd("colorscheme gruvbox-dark-hard")   
