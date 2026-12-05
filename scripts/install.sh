@@ -28,6 +28,7 @@ PACKAGES=(
   playerctl
   qt6-declarative
   quickshell
+  tree-sitter-cli
   ttf-iosevka-nerd
   tmux
   wireplumber
