@@ -2,7 +2,7 @@
 size = 14
 
 [font.normal]
-family = "Iosevka Nerd Font Propo"
+family = "Iosevka Nerd Font Mono"
 style = "Regular"
 
 [colors.primary]
