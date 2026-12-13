@@ -11,17 +11,13 @@ fi
 PACKAGES=(
   adwaita-fonts
   alacritty
+  awww
   bash-completion
   git
-  grim
-  hyprland
-  hyprlauncher
-  hyprlock
-  hyprpaper
-  hyprshutdown
   neovim
   noto-fonts
   noto-fonts-emoji
+  niri
   pacman-contrib
   pipewire
   pipewire-pulse

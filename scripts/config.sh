@@ -10,7 +10,7 @@ DIRS=(
   alacritty
   fontconfig
   git
-  hypr
+  niri
   nvim
   quickshell
 )
