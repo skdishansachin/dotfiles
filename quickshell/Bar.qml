@@ -1,7 +1,5 @@
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
 import QtQuick.Layouts
@@ -21,6 +19,12 @@ PanelWindow {
     property int spacingStatusBlock: 17
     property int spacingIconText: 7
     property int statusIconWidth: 16
+
+    // Window list tuning.
+    property int maxWindows: 3
+    property int titleMaxLength: 20
+    property int titleHeadLength: 5
+    property int titleTailLength: 15
 
     anchors {
         top: false
@@ -45,6 +49,8 @@ PanelWindow {
         objects: [Pipewire.defaultAudioSink]
     }
 
+    readonly property var visibleWindows: Niri.activeWindows.slice(0, root.maxWindows)
+
     function toRoman(num) {
         const map = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
         let result = "";
@@ -55,6 +61,98 @@ PanelWindow {
             }
         }
         return result;
+    }
+
+    readonly property var barSegments: {
+        const segments = [];
+
+        let first = true;
+        for (const workspace of Niri.workspacesByIndex) {
+            const isActive = workspace.is_focused === true;
+            const hasWindows = isActive && root.visibleWindows.length > 0;
+
+            segments.push({
+                text: isActive ? `( ${root.toRoman(workspace.idx)} )` : root.toRoman(workspace.idx),
+                active: isActive,
+                focused: false,
+                workspaceIndex: isActive ? null : workspace.idx,
+                leadingGap: first ? 0 : root.spacingWorkspace,
+                trailingGap: hasWindows ? root.spacingIconText : 0
+            });
+            first = false;
+
+            if (!isActive)
+                continue;
+
+            root.visibleWindows.forEach((window, index) => {
+                if (index > 0)
+                    segments.push({
+                        text: " | ", active: false, focused: false,
+                        workspaceIndex: null, leadingGap: 0, trailingGap: 0
+                    });
+                segments.push({
+                    text: root.windowLabel(window),
+                    active: false,
+                    focused: window.is_focused === true,
+                    workspaceIndex: null,
+                    leadingGap: 0,
+                    trailingGap: 0
+                });
+            });
+
+            if (Niri.activeWindows.length > root.maxWindows)
+                segments.push({
+                    text: " ...", active: false, focused: false,
+                    workspaceIndex: null, leadingGap: 0, trailingGap: 0
+                });
+        }
+
+        return segments;
+    }
+
+    function prettyAppName(appId) {
+        if (!appId)
+            return "";
+
+        let id = String(appId);
+        if (id.toLowerCase().endsWith(".desktop"))
+            id = id.slice(0, -8);
+
+        // Reverse-DNS ids (org.mozilla.firefox) use their final component. Skip a
+        // generic final component when it is all that is left (com.spotify.Client).
+        const parts = id.split(".").filter(part => part.length > 0);
+        const generic = ["client", "app", "application", "desktop", "launcher", "main"];
+        let index = parts.length - 1;
+        if (index > 0 && generic.includes(parts[index].toLowerCase()))
+            index -= 1;
+        let name = index >= 0 ? parts[index] : id;
+        if (!name)
+            name = id;
+
+        return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
+    function truncateTitle(title) {
+        if (title === null || title === undefined)
+            return "";
+
+        const text = String(title);
+        if (text.length <= root.titleMaxLength)
+            return text;
+
+        return text.substring(0, root.titleHeadLength)
+            + "..."
+            + text.substring(text.length - root.titleTailLength);
+    }
+
+    function windowLabel(window) {
+        const app = root.prettyAppName(window.app_id);
+        const title = root.truncateTitle(window.title);
+        if (!title)
+            return app;
+        if (!app)
+            return title;
+        return `${app}: ${title}`;
     }
 
     component StatusBlock: RowLayout {
@@ -89,21 +187,26 @@ PanelWindow {
         anchors.rightMargin: root.barMarginHorizontal
         spacing: 0
 
-        RowLayout {
-            spacing: root.spacingWorkspace
+        Repeater {
+            model: root.barSegments
 
-            Repeater {
-                model: 10
+            Text {
+                required property var modelData
+                text: modelData.text
+                color: (modelData.active || modelData.focused) ? root.colorAccent : root.colorPrimary
+                font.family: root.fontFamily
+                font.pixelSize: root.fontSize
+                Layout.leftMargin: modelData.leadingGap
+                Layout.rightMargin: modelData.trailingGap
 
-                Text {
-                    required property int index
-                    property int wsId: index + 1
-                    property bool isActive: Hyprland.focusedWorkspace?.id === wsId
-
-                    text: root.toRoman(wsId)
-                    color: isActive ? root.colorAccent : root.colorPrimary
-                    font.family: root.fontFamily
-                    font.pixelSize: root.fontSize
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: modelData.workspaceIndex !== null && modelData.workspaceIndex !== undefined
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (modelData.workspaceIndex !== null && modelData.workspaceIndex !== undefined)
+                            Niri.focusWorkspace(modelData.workspaceIndex);
+                    }
                 }
             }
         }
@@ -140,4 +243,4 @@ PanelWindow {
             }
         }
     }
-}   
+}
