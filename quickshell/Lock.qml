@@ -133,7 +133,7 @@ Scope {
                         text: Qt.formatDateTime(clock.date, "dddd, MMMM d")
                         color: root.colorText
                         font.family: root.fontFamily
-                        font.pixelSize: 30
+                        font.pixelSize: 25
                         font.weight: Font.Medium
                         renderType: Text.NativeRendering
                     }
