@@ -67,42 +67,72 @@ PanelWindow {
         let first = true;
         for (const workspace of Niri.workspacesByIndex) {
             const isActive = workspace.is_focused === true;
-            const hasWindows = isActive && root.visibleWindows.length > 0;
+            const hasWindows = root.visibleWindows.length > 0;
 
-            segments.push({
-                text: isActive ? `( ${root.toRoman(workspace.idx)} )` : root.toRoman(workspace.idx),
-                active: isActive,
-                focused: false,
-                workspaceIndex: isActive ? null : workspace.idx,
-                leadingGap: first ? 0 : root.spacingWorkspace,
-                trailingGap: hasWindows ? root.spacingIconText : 0
-            });
-            first = false;
-
-            if (!isActive)
-                continue;
-
-            root.visibleWindows.forEach((window, index) => {
-                if (index > 0)
-                    segments.push({
-                        text: " | ", active: false, focused: false,
-                        workspaceIndex: null, leadingGap: 0, trailingGap: 0
-                    });
+            if (isActive) {
                 segments.push({
-                    text: root.windowLabel(window),
-                    active: false,
-                    focused: window.is_focused === true,
+                    text: `( ${root.toRoman(workspace.idx)}`,
+                    active: true,
+                    focused: false,
+                    workspaceIndex: null,
+                    leadingGap: first ? 0 : root.spacingWorkspace,
+                    trailingGap: root.spacingIconText
+                });
+                first = false;
+
+                if (!hasWindows) {
+                    segments.push({
+                        text: "empty workspace",
+                        active: false,
+                        focused: false,
+                        workspaceIndex: null,
+                        leadingGap: 0,
+                        trailingGap: 0
+                    });
+                } else {
+                    root.visibleWindows.forEach((window, index) => {
+                        if (index > 0)
+                            segments.push({
+                                text: " | ", active: false, focused: false,
+                                workspaceIndex: null, leadingGap: 0, trailingGap: 0
+                            });
+                        segments.push({
+                            text: root.windowLabel(window),
+                            active: false,
+                            focused: window.is_focused === true,
+                            workspaceIndex: null,
+                            leadingGap: 0,
+                            trailingGap: 0
+                        });
+                    });
+
+                    if (Niri.activeWindows.length > root.maxWindows)
+                        segments.push({
+                            text: " ...", active: false, focused: false,
+                            workspaceIndex: null, leadingGap: 0, trailingGap: 0
+                        });
+                }
+
+                segments.push({
+                    text: " )",
+                    active: true,
+                    focused: false,
                     workspaceIndex: null,
                     leadingGap: 0,
                     trailingGap: 0
                 });
-            });
+                continue;
+            }
 
-            if (Niri.activeWindows.length > root.maxWindows)
-                segments.push({
-                    text: " ...", active: false, focused: false,
-                    workspaceIndex: null, leadingGap: 0, trailingGap: 0
-                });
+            segments.push({
+                text: root.toRoman(workspace.idx),
+                active: false,
+                focused: false,
+                workspaceIndex: workspace.idx,
+                leadingGap: first ? 0 : root.spacingWorkspace,
+                trailingGap: 0
+            });
+            first = false;
         }
 
         return segments;
