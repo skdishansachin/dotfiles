@@ -25,7 +25,6 @@ PACKAGES=(
   quickshell
   tree-sitter-cli
   ttf-iosevka-nerd
-  tmux
   wireplumber
 )
 
