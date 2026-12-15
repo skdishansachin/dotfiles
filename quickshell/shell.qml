@@ -1,5 +1,6 @@
 import Quickshell
-import Quickshell.Wayland
+import qs.bar
+import qs.lock
 
 Scope {
     Bar {}
