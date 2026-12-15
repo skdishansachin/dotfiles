@@ -3,4 +3,5 @@ import Quickshell.Wayland
 
 Scope {
     Bar {}
-}   
+    Lock {}
+}

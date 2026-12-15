@@ -309,6 +309,9 @@ binds {
     XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
 
+    // Mod+Ctrl+L is already taken by move-column-right.
+    Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "quickshell" "ipc" "call" "locker" "lock"; }
+
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,
     // or do a four-finger swipe up on a touchpad.
