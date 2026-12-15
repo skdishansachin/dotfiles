@@ -5,6 +5,10 @@ import Quickshell
 
 // One lock surface per screen, created by WlSessionLock. All surfaces
 // share state through the context, so monitors stay in sync.
+//
+// There is no visible password field: the clock is the prompt. Each
+// keystroke nudges the date/time a little and a rejected password shakes
+// it harder, so the screen never shows anything but the clock.
 Rectangle {
     id: root
 
@@ -12,8 +16,6 @@ Rectangle {
 
     property string fontFamily: "Adwaita Sans"
     property color colorText: "#FFFFFF"
-    property color colorSecondary: "#BBBBBB"
-    property color colorAccent: "#33CCFF"
     property color colorFailure: "#FF7777"
 
     color: "#000000"
@@ -23,7 +25,7 @@ Rectangle {
         precision: SystemClock.Minutes
     }
 
-    // Clicking anywhere else on the surface focuses the password box.
+    // Clicks only restore keyboard focus to the hidden input.
     MouseArea {
         anchors.fill: parent
         onClicked: passwordBox.forceActiveFocus()
@@ -63,155 +65,130 @@ Rectangle {
     ColumnLayout {
         id: clockBlock
 
-        anchors {
-            top: parent.top
-            topMargin: Math.round(root.height * 0.08)
-            horizontalCenter: parent.horizontalCenter
-        }
+        anchors.centerIn: parent
         spacing: 2
 
+        // Both shakes move this transform, never the layout anchors.
+        transform: Translate {
+            id: shakeTranslate
+        }
+
         Text {
+            id: dateText
+
             Layout.alignment: Qt.AlignHCenter
             text: Qt.formatDateTime(clock.date, "dddd, MMMM d")
-            color: root.colorSecondary
+            color: root.colorText
             font.family: root.fontFamily
-            font.pixelSize: 22
+            font.pixelSize: 30
             font.weight: Font.Medium
             renderType: Text.NativeRendering
         }
 
         Text {
+            id: timeText
+
             Layout.alignment: Qt.AlignHCenter
             text: Qt.formatDateTime(clock.date, "h:mm")
             color: root.colorText
             font.family: root.fontFamily
             font.pixelSize: 88
-            font.weight: Font.Light
+            font.weight: Font.Medium
             renderType: Text.NativeRendering
         }
     }
 
-    ColumnLayout {
-        anchors {
-            top: clockBlock.bottom
-            topMargin: Math.round(root.height * 0.14)
-            horizontalCenter: parent.horizontalCenter
+    // Hidden input: it exists only to receive keystrokes. Not `visible:
+    // false`, because an invisible item cannot hold keyboard focus.
+    TextInput {
+        id: passwordBox
+
+        opacity: 0
+        width: 1
+        height: 1
+        focus: true
+        enabled: !root.context.unlockInProgress
+        echoMode: TextInput.Password
+        inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData
+
+        Component.onCompleted: forceActiveFocus()
+
+        onTextEdited: {
+            root.context.currentText = text;
+
+            // A failing shake owns the transform until it finishes.
+            if (!shakeLarge.running)
+                shakeSmall.restart();
         }
-        spacing: 10
+        onAccepted: root.context.tryUnlock()
+        Keys.onEscapePressed: root.context.currentText = ""
 
-        Rectangle {
-            id: pill
+        Connections {
+            target: root.context
 
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: 340
-            Layout.preferredHeight: 48
-            radius: height / 2
-            color: Qt.rgba(1, 1, 1, 0.10)
-            border.width: 1
-            border.color: passwordBox.activeFocus ? root.colorAccent : Qt.rgba(1, 1, 1, 0.35)
-            opacity: root.context.unlockInProgress ? 0.6 : 1.0
-
-            transform: Translate {
-                id: shakeTranslate
+            function onCurrentTextChanged() {
+                if (passwordBox.text !== root.context.currentText)
+                    passwordBox.text = root.context.currentText;
             }
 
-            // Placeholder: TextInput has no placeholderText property.
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                x: 22
-                visible: passwordBox.text.length === 0
-                text: "Enter Password"
-                color: root.colorSecondary
-                font.family: root.fontFamily
-                font.pixelSize: 16
-            }
-
-            TextInput {
-                id: passwordBox
-
-                anchors.fill: parent
-                anchors.leftMargin: 22
-                anchors.rightMargin: 52
-                verticalAlignment: Text.AlignVCenter
-
-                focus: true
-                enabled: !root.context.unlockInProgress
-                echoMode: TextInput.Password
-                passwordCharacter: "•"
-                inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData
-                color: root.colorText
-                font.family: root.fontFamily
-                font.pixelSize: 16
-
-                // Keep the shared context text in sync with this box.
-                onTextEdited: root.context.currentText = text
-                onAccepted: root.context.tryUnlock()
-                Keys.onEscapePressed: root.context.currentText = ""
-
-                Connections {
-                    target: root.context
-
-                    function onCurrentTextChanged() {
-                        if (passwordBox.text !== root.context.currentText)
-                            passwordBox.text = root.context.currentText;
-                    }
-                }
-            }
-
-            Rectangle {
-                id: arrowButton
-
-                anchors.right: parent.right
-                anchors.rightMargin: 6
-                anchors.verticalCenter: parent.verticalCenter
-                width: 36
-                height: 36
-                radius: 18
-                color: root.colorAccent
-                visible: root.context.currentText !== "" && !root.context.unlockInProgress
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "→"
-                    color: "#000000"
-                    font.family: root.fontFamily
-                    font.pixelSize: 18
-                    font.weight: Font.Bold
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.context.tryUnlock()
-                }
-            }
-
-            SequentialAnimation {
-                id: shake
-
-                NumberAnimation { target: shakeTranslate; property: "x"; to: -8; duration: 40 }
-                NumberAnimation { target: shakeTranslate; property: "x"; to: 8; duration: 80 }
-                NumberAnimation { target: shakeTranslate; property: "x"; to: -5; duration: 80 }
-                NumberAnimation { target: shakeTranslate; property: "x"; to: 0; duration: 60 }
-            }
-
-            Connections {
-                target: root.context
-
-                function onShowFailureChanged() {
-                    if (root.context.showFailure)
-                        shake.restart();
-                }
+            // Being disabled during authentication drops focus; take it
+            // back so the next attempt is typed straight away.
+            function onUnlockInProgressChanged() {
+                if (!root.context.unlockInProgress)
+                    passwordBox.forceActiveFocus();
             }
         }
+    }
 
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            visible: root.context.showFailure
-            text: root.context.failureText
-            color: root.colorFailure
-            font.family: root.fontFamily
-            font.pixelSize: 13
+    // Per-keystroke nudge: short and small, just enough to feel the input.
+    SequentialAnimation {
+        id: shakeSmall
+
+        NumberAnimation { target: shakeTranslate; property: "x"; to: -3; duration: 30; easing.type: Easing.OutQuad }
+        NumberAnimation { target: shakeTranslate; property: "x"; to: 3; duration: 55; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: shakeTranslate; property: "x"; to: 0; duration: 45; easing.type: Easing.OutQuad }
+    }
+
+    // Rejected password: clearly larger and longer than the typing nudge.
+    SequentialAnimation {
+        id: shakeLarge
+
+        NumberAnimation { target: shakeTranslate; property: "x"; to: -16; duration: 45; easing.type: Easing.OutQuad }
+        NumberAnimation { target: shakeTranslate; property: "x"; to: 16; duration: 75; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: shakeTranslate; property: "x"; to: -11; duration: 75; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: shakeTranslate; property: "x"; to: 8; duration: 75; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: shakeTranslate; property: "x"; to: -4; duration: 60; easing.type: Easing.OutQuad }
+        NumberAnimation { target: shakeTranslate; property: "x"; to: 0; duration: 60; easing.type: Easing.OutQuad }
+    }
+
+    // Same rejection, told in colour: the clock fades red and back out.
+    // Linear so it reads as a smooth pulse rather than a hard flash.
+    SequentialAnimation {
+        id: colorFlash
+
+        ParallelAnimation {
+            ColorAnimation { target: dateText; property: "color"; to: root.colorFailure; duration: 110; easing.type: Easing.Linear }
+            ColorAnimation { target: timeText; property: "color"; to: root.colorFailure; duration: 110; easing.type: Easing.Linear }
+        }
+
+        PauseAnimation { duration: 120 }
+
+        ParallelAnimation {
+            ColorAnimation { target: dateText; property: "color"; to: root.colorText; duration: 300; easing.type: Easing.Linear }
+            ColorAnimation { target: timeText; property: "color"; to: root.colorText; duration: 300; easing.type: Easing.Linear }
+        }
+    }
+
+    Connections {
+        target: root.context
+
+        function onShowFailureChanged() {
+            if (!root.context.showFailure)
+                return;
+
+            shakeSmall.stop();
+            shakeLarge.restart();
+            colorFlash.restart();
         }
     }
 }

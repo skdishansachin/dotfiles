@@ -12,10 +12,12 @@ Scope {
 
     property string currentText: ""
     property bool unlockInProgress: false
-    property bool showFailure: false
-    property string failureText: "Incorrect password"
 
-    // Clear the failure text once the user starts typing.
+    // Set whenever an attempt is rejected. The surface only reacts with a
+    // shake and a red flash; there is deliberately no message on screen.
+    property bool showFailure: false
+
+    // Clear the failure state once the user starts typing again.
     onCurrentTextChanged: {
         if (currentText !== "")
             showFailure = false;
@@ -25,7 +27,6 @@ Scope {
         currentText = "";
         unlockInProgress = false;
         showFailure = false;
-        failureText = "Incorrect password";
     }
 
     function tryUnlock() {
@@ -39,7 +40,6 @@ Scope {
         // disabled forever with no feedback.
         if (!pam.start()) {
             root.unlockInProgress = false;
-            root.failureText = "Authentication unavailable";
             root.showFailure = true;
         }
     }
@@ -63,7 +63,6 @@ Scope {
                 root.unlocked();
             } else {
                 root.currentText = "";
-                root.failureText = "Incorrect password";
                 root.showFailure = true;
             }
 
