@@ -4,4 +4,5 @@ Scope {
     Bar {}
     Lock {}
     Wallpaper {}
+    Idle {}
 }
