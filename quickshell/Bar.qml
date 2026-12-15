@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 import Quickshell.Wayland
 
 PanelWindow {
@@ -46,6 +47,27 @@ PanelWindow {
     property bool isMuted: Pipewire.defaultAudioSink?.audio?.muted ?? false
     property int brightness: 0
     property bool backlightReady: false
+    readonly property var battery: UPower.displayDevice
+    readonly property int batteryPercent: root.battery.ready ? Math.round(root.battery.percentage) : 0
+    readonly property bool batteryCharging: root.battery.ready
+        && (root.battery.state === UPowerDeviceState.Charging || root.battery.state === UPowerDeviceState.PendingCharge)
+    readonly property string batteryIcon: {
+        if (!root.battery.ready)
+            return "\uf244";
+        if (root.batteryCharging)
+            return "\uf0e7";
+        if (root.batteryPercent >= 80)
+            return "\uf240";
+        if (root.batteryPercent >= 60)
+            return "\uf241";
+        if (root.batteryPercent >= 40)
+            return "\uf242";
+        if (root.batteryPercent >= 20)
+            return "\uf243";
+        return "\uf244";
+    }
+    readonly property color batteryColor: root.battery.ready && !root.batteryCharging && root.batteryPercent < 20
+        ? "#FF5555" : root.colorPrimary
 
     readonly property var visibleWindows: Niri.activeWindows.slice(0, root.maxWindows)
 
@@ -213,12 +235,13 @@ PanelWindow {
         property string icon
         property string value
         property int maxValueWidth: 0
+        property color textColor: root.colorPrimary
 
         spacing: root.spacingIconText
 
         Text {
             text: icon
-            color: root.colorPrimary
+            color: textColor
             font.family: root.fontFamily
             font.pixelSize: root.fontSize
             Layout.preferredWidth: root.statusIconWidth
@@ -227,7 +250,7 @@ PanelWindow {
 
         Text {
             text: value
-            color: root.colorPrimary
+            color: textColor
             font.family: root.fontFamily
             font.pixelSize: root.fontSize
             elide: Text.ElideRight
@@ -294,6 +317,12 @@ PanelWindow {
             StatusBlock {
                 icon: "\uf185"
                 value: root.backlightReady ? `${root.brightness}%` : "?%"
+            }
+
+            StatusBlock {
+                icon: root.batteryIcon
+                value: root.battery.ready ? `${root.batteryPercent}%` : "?%"
+                textColor: root.batteryColor
             }
         }
     }
