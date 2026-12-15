@@ -2,8 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// Static wallpaper drawn on the background layer. Change the image by
-// replacing ~/Pictures/wallpaper.jpg or editing the source below.
+// Static wallpaper on the background layer; replace ~/Pictures/wallpaper.jpg to change it.
 Scope {
     PanelWindow {
         anchors {
