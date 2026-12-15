@@ -11,7 +11,6 @@ fi
 PACKAGES=(
   adwaita-fonts
   alacritty
-  awww
   bash-completion
   git
   neovim
