@@ -14,7 +14,7 @@ PanelWindow {
     property color colorBackground: "#000000"
     property real barOpacity: 1
     property color colorAccent: "#33CCFF"
-    property string fontFamily: "Iosevka Nerd Font Thin"
+    property string fontFamily: "Adwaita Sans"
     property int fontSize: 13
     property int barHeight: 30
     property int barMarginHorizontal: 13
