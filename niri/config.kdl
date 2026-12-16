@@ -300,12 +300,8 @@ binds {
     XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
     XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
 
-    // Example brightness key mappings for brightnessctl.
-    // You can use regular spawn with multiple arguments too (to avoid going through "sh"),
-    // but you need to manually put each argument in separate "" quotes.
-    // TODO We don't have brightnessctl
-    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "backlightctl" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "backlightctl" "set" "-10%"; }
 
     // Mod+Ctrl+L is already taken by move-column-right.
     Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "quickshell" "ipc" "call" "locker" "lock"; }
