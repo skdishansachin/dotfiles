@@ -19,12 +19,7 @@ vim.pack.add({
 
 require('nvim-treesitter').install({
   'c',
-  'cpp',
   'zig',
-  'asm',
-  'markdown',
-  'markdown_inline',
-  'bash',
 })
 
 vim.api.nvim_create_autocmd('FileType', {
