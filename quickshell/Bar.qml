@@ -15,7 +15,7 @@ PanelWindow {
     property real barOpacity: 1
     property color colorAccent: "#33CCFF"
     property string fontFamily: "Adwaita Sans"
-    property int fontSize: 13
+    property int fontSize: 14
     property int barHeight: 30
     property int barMarginHorizontal: 13
     property int spacingWorkspace: 17

@@ -146,7 +146,7 @@ Scope {
                         color: root.colorText
                         font.family: root.fontFamily
                         font.pixelSize: 88
-                        font.weight: Font.Medium
+                        font.weight: Font.Bold
                         renderType: Text.NativeRendering
                     }
                 }
