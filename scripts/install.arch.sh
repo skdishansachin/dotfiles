@@ -34,15 +34,12 @@ sudo pacman -Syu
 echo "Installing packages..."
 sudo pacman -S --needed "${PACKAGES[@]}"
 
-echo "Installing paru..."
-sudo pacman -S --needed base-devel git
+echo "Installing Browser..."
+sudo pacman -S --needed base-devel
 
 tmpdir=$(mktemp -d)
-git clone https://aur.archlinux.org/paru-bin.git "$tmpdir/paru-bin"
-(cd "$tmpdir/paru-bin" && makepkg -si)
+git clone https://aur.archlinux.org/brave-origin-bin.git "$tmpdir/brave-origin"
+(cd "$tmpdir/brave-origin" && makepkg -si)
 rm -rf "$tmpdir"
-
-echo "Installing Brave Origin..."
-paru -S --needed brave-origin
 
 echo "Done."
