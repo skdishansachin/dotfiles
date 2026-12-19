@@ -13,6 +13,7 @@ PACKAGES=(
   alacritty
   bash-completion
   git
+  less
   neovim
   noto-fonts
   noto-fonts-emoji
