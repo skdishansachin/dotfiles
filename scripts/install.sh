@@ -12,12 +12,14 @@ PACKAGES=(
   adwaita-fonts
   alacritty
   bash-completion
+  cmake
   git
   less
   neovim
   noto-fonts
   noto-fonts-emoji
   niri
+  ninja
   pacman-contrib
   pipewire
   pipewire-pulse
