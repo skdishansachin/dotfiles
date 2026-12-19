@@ -12,17 +12,21 @@ PACKAGES=(
   adwaita-fonts
   alacritty
   bash-completion
+  cmake
   git
+  less
   neovim
   noto-fonts
   noto-fonts-emoji
   niri
+  ninja
   pacman-contrib
   pipewire
   pipewire-pulse
   playerctl
   qt6-declarative
   quickshell
+  ripgrep
   tree-sitter-cli
   ttf-iosevka-nerd
   wireplumber
