@@ -23,6 +23,7 @@ PACKAGES=(
   playerctl
   qt6-declarative
   quickshell
+  ripgrep
   tree-sitter-cli
   ttf-iosevka-nerd
   wireplumber
