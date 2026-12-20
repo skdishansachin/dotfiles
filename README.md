@@ -11,7 +11,7 @@ Personal configuration for Arch Linux.
 | `git/` | Git config and aliases |
 | `hypr/` | Hyprland, hyprlock, hyprpaper |
 | `nvim/` | Neovim |
-| `quickshell/` | Quickshell status bar, wallpaper, and Niri lock screen |
+| `quickshell/` | Quickshell status bar, application launcher, wallpaper, idle and lock screens |
 | `tmux/` | tmux |
 
 ## Usage
