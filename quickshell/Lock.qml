@@ -41,6 +41,74 @@ Scope {
         }
     }
 
+    function runPowerAction(action) {
+        if (action === "suspend")
+            Quickshell.execDetached(["systemctl", "suspend"]);
+        else if (action === "reboot")
+            Quickshell.execDetached(["systemctl", "reboot"]);
+        else if (action === "poweroff")
+            Quickshell.execDetached(["systemctl", "poweroff"]);
+
+        passwordBox.forceActiveFocus();
+    }
+
+    component PowerButton: Item {
+        id: button
+
+        property string glyph
+        property string label
+        signal activated()
+
+        width: 36
+        height: 36
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: "#FFFFFF"
+            opacity: mouseArea.containsMouse ? 0.14 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            text: button.glyph
+            color: root.colorText
+            font.family: root.fontFamily
+            font.pixelSize: 18
+            renderType: Text.NativeRendering
+            opacity: mouseArea.containsMouse ? 1 : 0.6
+
+            Behavior on opacity {
+                NumberAnimation { duration: 120 }
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.top
+            anchors.bottomMargin: 8
+            visible: mouseArea.containsMouse
+            text: button.label
+            color: root.colorText
+            opacity: 0.8
+            font.family: root.fontFamily
+            font.pixelSize: 11
+            renderType: Text.NativeRendering
+        }
+
+        MouseArea {
+            id: mouseArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: button.activated()
+        }
+    }
+
     // Repo-local PAM config, resolved relative to this file.
     PamContext {
         id: pam
@@ -234,6 +302,35 @@ Scope {
                         shakeSmall.stop();
                         shakeLarge.restart();
                         colorFlash.restart();
+                    }
+                }
+
+                Row {
+                    id: powerRow
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.rightMargin: 28
+                    anchors.bottomMargin: 24
+                    spacing: 8
+                    width: implicitWidth
+                    height: implicitHeight
+
+                    PowerButton {
+                        glyph: "\uf186"
+                        label: "Sleep"
+                        onActivated: root.runPowerAction("suspend")
+                    }
+
+                    PowerButton {
+                        glyph: "\uf021"
+                        label: "Restart"
+                        onActivated: root.runPowerAction("reboot")
+                    }
+
+                    PowerButton {
+                        glyph: "\uf011"
+                        label: "Power off"
+                        onActivated: root.runPowerAction("poweroff")
                     }
                 }
             }
